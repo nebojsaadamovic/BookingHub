@@ -26,12 +26,32 @@ repositories {
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
+
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+
+	// Springdoc OpenAPI za Swagger UI
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0'
+	implementation 'com.nimbusds:nimbus-jose-jwt:9.10' // Use the latest version available
+
 	compileOnly 'org.projectlombok:lombok'
 	runtimeOnly 'com.mysql:mysql-connector-j'
 	annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testImplementation 'com.h2database:h2' // 👈 dodaj ovo
+
+	// Springdoc OpenAPI za Swagger UI
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.2.0'
+	implementation 'com.nimbusds:nimbus-jose-jwt:9.10' // Use the latest version available
+
+	// JJWT dependencies
+	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.11.5'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5' // za JSON parsing
+
+	// iCal4j za rad sa iCalendar (.ics) fajlovima
+	implementation 'org.mnode.ical4j:ical4j:4.0.0'
+
 }
 
 

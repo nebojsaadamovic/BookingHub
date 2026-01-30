@@ -1,4 +1,4 @@
-package com.fortress.BookingHub;
+package com.fortress.BookingHub.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
