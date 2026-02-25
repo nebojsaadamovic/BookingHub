@@ -23,6 +23,7 @@ public class AvailabilityDay {
     @Column(nullable = false)
     private AvailabilityStatus status;
 
+
     // Constructors
     public AvailabilityDay() {}
 

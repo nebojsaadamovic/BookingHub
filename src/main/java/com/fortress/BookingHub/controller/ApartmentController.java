@@ -1,18 +1,22 @@
 package com.fortress.BookingHub.controller;
 
-import com.fortress.BookingHub.dto.calendar.CalendarDayDTO;
+import com.fortress.BookingHub.dto.apartment.ApartmentDTO;
+import com.fortress.BookingHub.dto.apartment.ApartmentWithImagesDTO;
 import com.fortress.BookingHub.entity.ApartmentImage;
 import com.fortress.BookingHub.entity.ApartmentUnit;
+import com.fortress.BookingHub.entity.Municipality;
 import com.fortress.BookingHub.repository.ApartmentUnitRepository;
+import com.fortress.BookingHub.repository.MunicipalityRepository;
 import com.fortress.BookingHub.service.calendar.ApartmentService;
-import com.fortress.BookingHub.service.icalsync.ICalSyncService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,10 +31,15 @@ public class ApartmentController {
     @Autowired
     private ApartmentUnitRepository apartmenRepo;
 
+    @Autowired
+    private MunicipalityRepository municipalityRepository;
+
+
     @GetMapping("/list")
-    public List<ApartmentUnit> getListApartments() {
-        return apartmenRepo.findAll();
+    public ResponseEntity<List<ApartmentWithImagesDTO>> findAllWithImages() {
+        return ResponseEntity.ok(apartmentService.getAllApartments());
     }
+
 
 
     //upload slike
@@ -58,5 +67,24 @@ public class ApartmentController {
     }
 
 
+    @GetMapping("/search")
+    public ResponseEntity<List<ApartmentDTO>> searchApartments(
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) Integer guests,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo
+    ) {
+        return ResponseEntity.ok(
+                apartmentService.search(city, guests, dateFrom, dateTo)
+        );
+    }
 
+
+
+    @GetMapping("/list/cities")
+    public ResponseEntity<List<Municipality>> findAllmunicipality() {
+        return ResponseEntity.ok(municipalityRepository.findAll());
+    }
 }

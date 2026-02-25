@@ -1,14 +1,13 @@
 package com.fortress.BookingHub.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-
-import java.util.UUID;
 
 @Entity
 public class ApartmentImage {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String fileName;
@@ -16,6 +15,7 @@ public class ApartmentImage {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "apartment_unit_id")
+    @JsonIgnore
     private ApartmentUnit apartmentUnit; // ime mora da odgovara mappedBy
 
     // getters / setters

@@ -14,4 +14,6 @@ public interface AvailabilityRepository extends JpaRepository<AvailabilityDay, L
     List<AvailabilityDay> findByUnitId(UUID unitId);
 
     Optional<AvailabilityDay> findByUnitIdAndDate(UUID unitId, LocalDate date);
+
+    List<AvailabilityDay> findAllByUnitIdIn(List<UUID> unitIds);
 }

@@ -22,7 +22,7 @@ public class AvailabilityService {
                 availabilityRepository.findByUnitIdAndDateBetween(unitId, from, to.minusDays(1));
 
         for (AvailabilityDay day : days) {
-            if (day.getStatus() != AvailabilityStatus.FREE) {
+            if (day.getStatus() != AvailabilityStatus.FREE) {  // proveriti da li treba null
                 throw new RuntimeException("Datum " + day.getDate() + " nije slobodan");
             }
         }

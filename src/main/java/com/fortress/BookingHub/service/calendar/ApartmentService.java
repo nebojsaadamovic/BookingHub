@@ -1,9 +1,12 @@
 package com.fortress.BookingHub.service.calendar;
 
-
-import com.fortress.BookingHub.dto.calendar.CalendarDayDTO;
+import com.fortress.BookingHub.dto.apartment.ApartmentDTO;
+import com.fortress.BookingHub.dto.apartment.ApartmentImageDTO;
+import com.fortress.BookingHub.dto.apartment.ApartmentWithImagesDTO;
+import com.fortress.BookingHub.dto.apartment.AvailabilityDayDTO;
 import com.fortress.BookingHub.entity.ApartmentImage;
 import com.fortress.BookingHub.entity.ApartmentUnit;
+import com.fortress.BookingHub.entity.AvailabilityDay;
 import com.fortress.BookingHub.repository.ApartmentImageRepository;
 import com.fortress.BookingHub.repository.ApartmentUnitRepository;
 import com.fortress.BookingHub.repository.AvailabilityRepository;
@@ -17,8 +20,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+
 
 @Service
 public class ApartmentService {
@@ -29,6 +34,9 @@ public class ApartmentService {
     @Autowired
     private ApartmentImageRepository apartmentImageRepository;
 
+    @Autowired
+    private AvailabilityRepository availabilityRepository;
+
 
     public List<ApartmentUnit> apartmentUnitList() {
         return apartmentRepo.findAll();
@@ -37,44 +45,92 @@ public class ApartmentService {
 
     private final Path root = Paths.get("uploads/apartments");
 
-        @Transactional
-        public void uploadImages(UUID apartmentId, List<MultipartFile> files) {
+    @Transactional
+    public void uploadImages(UUID apartmentId, List<MultipartFile> files) {
+        
+        if (files.size() > 10) {
+            throw new RuntimeException("Max 10 images allowed");
+        }
 
-            if (files.size() > 10) {
-                throw new RuntimeException("Max 10 images allowed");
+        ApartmentUnit apartment = apartmentRepo.findById(apartmentId)
+                .orElseThrow(() -> new RuntimeException("Apartment not found"));
+
+        try {
+            Path apartmentDir = root.resolve(apartmentId.toString());
+            Files.createDirectories(apartmentDir);
+
+            for (MultipartFile file : files) {
+
+                String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
+                Path filePath = apartmentDir.resolve(fileName);
+
+                Files.copy(
+                        file.getInputStream(),
+                        filePath,
+                        StandardCopyOption.REPLACE_EXISTING
+                );
+
+                ApartmentImage image = new ApartmentImage();
+                image.setFileName(fileName);
+                image.setFilePath("/uploads/apartments/" + apartmentId + "/" + fileName);
+                image.setApartmentUnit(apartment);
+
+                apartmentImageRepository.save(image);
             }
 
-            ApartmentUnit apartment = apartmentRepo.findById(apartmentId)
-                    .orElseThrow(() -> new RuntimeException("Apartment not found"));
-
-            try {
-                Path apartmentDir = root.resolve(apartmentId.toString());
-                Files.createDirectories(apartmentDir);
-
-                for (MultipartFile file : files) {
-
-                    String fileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
-                    Path filePath = apartmentDir.resolve(fileName);
-
-                    Files.copy(
-                            file.getInputStream(),
-                            filePath,
-                            StandardCopyOption.REPLACE_EXISTING
-                    );
-
-                    ApartmentImage image = new ApartmentImage();
-                    image.setFileName(fileName);
-                    image.setFilePath("/uploads/apartments/" + apartmentId + "/" + fileName);
-                    image.setApartmentUnit(apartment);
-
-                    apartmentImageRepository.save(image);
-                }
-
-            } catch (IOException e) {
-                throw new RuntimeException("Image upload failed", e);
-            }
+        } catch (IOException e) {
+            throw new RuntimeException("Image upload failed", e);
         }
     }
 
+    public List<ApartmentDTO> search(String city, Integer guests, LocalDate dateFrom, LocalDate dateTo) {
+        // 1. Pronađi apartmane (tvoj postojeći query)
+        List<ApartmentUnit> apartments = apartmentRepo.searchAvailableApartments(city, guests, dateFrom, dateTo);
 
+        if (apartments.isEmpty()) return List.of();
 
+        // 2. Izvuci sve njihove ID-eve
+        List<UUID> unitIds = apartments.stream().map(ApartmentUnit::getId).toList();
+
+        // 3. Povuci sve dane dostupnosti za te ID-eve iz tabele availability
+        List<AvailabilityDay> allDays = availabilityRepository.findAllByUnitIdIn(unitIds);
+
+        // 4. Mapiraj u DTO i ručno "prilepi" dane filtriranjem po unitId
+        return apartments.stream()
+                .map(a -> new ApartmentDTO(
+                        a.getId(),
+                        a.getName(),
+                        a.getMaxGuests(),
+                        a.getPricePerNight(),
+                        a.getMunicipality() != null ? a.getMunicipality().getName() : "Nepoznato",
+                        allDays.stream() //List<AvailabilityDayDTO> unavailableDays,
+                                .filter(d -> d.getUnitId().equals(a.getId())) // Ovde ih spajamo
+                                .map(d -> new AvailabilityDayDTO(d.getDate(), d.getStatus().name()))
+                                .toList(),
+
+                        // 2️⃣ images DTO
+                        a.getImages().stream()
+                                .map(img -> new ApartmentImageDTO(
+                                        img.getId(),
+                                        img.getFileName(),
+                                        img.getFilePath()
+                                ))
+                                .toList()
+                ))
+                .toList();
+    }
+
+    public List<ApartmentWithImagesDTO> getAllApartments() {
+        return apartmentRepo.findAll().stream()
+                .map(a -> new ApartmentWithImagesDTO(
+                        a.getId(),
+                        a.getName(),
+                        a.getMaxGuests(),
+                        a.getPricePerNight(),
+                        a.getImages().stream()
+                                .map(ApartmentImage::getFilePath)
+                                .toList()
+                ))
+                .toList();
+    }
+}

@@ -1,10 +1,12 @@
 package com.fortress.BookingHub.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fortress.BookingHub.entity.enumpackage.ReservationStatus;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
@@ -13,16 +15,29 @@ public class Reservation {
 
     @Id
     private UUID id;
-    @Column(nullable = false)
-    private UUID unitId;
-    @ManyToOne
-    @JoinColumn(name = "client_id")
-    private User guest;
-    private LocalDate fromDate;
-    private LocalDate toDate;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+    private LocalDate startDate;
+    private LocalDate endDate;
     private BigDecimal totalPrice;
     @Enumerated(EnumType.STRING)
     private ReservationStatus status;
+
+    @ManyToOne
+    @JoinColumn(name = "apartment_unit_id")
+    @JsonBackReference
+    private ApartmentUnit apartmentUnit; // <--- ovo je ključ
+
+    // Novi atribut: trenutak kreiranja rezervacije
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    public void prePersist() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+    }
 
     public UUID getId() {
         return id;
@@ -32,36 +47,28 @@ public class Reservation {
         this.id = id;
     }
 
-    public UUID getUnitId() {
-        return unitId;
+    public User getUser() {
+        return user;
     }
 
-    public void setUnitId(UUID unitId) {
-        this.unitId = unitId;
-    }
-
-    public User getGuest() {
-        return guest;
-    }
-
-    public void setGuest(User guest) {
-        this.guest = guest;
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public LocalDate getFromDate() {
-        return fromDate;
+        return startDate;
     }
 
     public void setFromDate(LocalDate fromDate) {
-        this.fromDate = fromDate;
+        this.startDate = fromDate;
     }
 
     public LocalDate getToDate() {
-        return toDate;
+        return endDate;
     }
 
     public void setToDate(LocalDate toDate) {
-        this.toDate = toDate;
+        this.endDate = toDate;
     }
 
     public BigDecimal getTotalPrice() {
@@ -80,18 +87,43 @@ public class Reservation {
         this.status = status;
     }
 
-    public Reservation(UUID id, UUID unitId, User guest, LocalDate fromDate, LocalDate toDate, BigDecimal totalPrice, ReservationStatus status) {
-        this.id = id;
-        this.unitId = unitId;
-        this.guest = guest;
-        this.fromDate = fromDate;
-        this.toDate = toDate;
-        this.totalPrice = totalPrice;
-        this.status = status;
+    public LocalDate getStartDate() {
+        return startDate;
     }
+
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
+
+    public LocalDate getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;
+    }
+
+    public ApartmentUnit getApartmentUnit() {
+        return apartmentUnit;
+    }
+
+    public void setApartmentUnit(ApartmentUnit apartmentUnit) {
+        this.apartmentUnit = apartmentUnit;
+    }
+
 
     // 👇 Hibernate zahtjeva ovo
     public Reservation() {
+    }
+
+    public Reservation(UUID id, User user, LocalDate startDate, LocalDate endDate, BigDecimal totalPrice, ReservationStatus status, ApartmentUnit apartmentUnit) {
+        this.id = id;
+        this.user = user;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.totalPrice = totalPrice;
+        this.status = status;
+        this.apartmentUnit = apartmentUnit;
     }
 }
 

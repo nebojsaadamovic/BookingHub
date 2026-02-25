@@ -1,13 +1,22 @@
 package com.fortress.BookingHub.dto.reservation;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 
 public class CreateReservationRequest {
-    UUID unitId;
-    LocalDate fromDate;
-    LocalDate toDate;
-    String cardToken; // opciono (ako ima sačuvanu karticu)
+    private UUID unitId;
+    private LocalDate fromDate;
+    private LocalDate toDate;
+    private Optional<String> cardToken = Optional.empty();// opciono (ako ima sačuvanu karticu)
+
+    public Optional<String> getCardToken() {
+        return cardToken;
+    }
+
+    public void setCardToken(Optional<String> cardToken) {
+        this.cardToken = cardToken;
+    }
 
     public UUID getUnitId() {
         return unitId;
@@ -33,11 +42,4 @@ public class CreateReservationRequest {
         this.toDate = toDate;
     }
 
-    public String getCardToken() {
-        return cardToken;
-    }
-
-    public void setCardToken(String cardToken) {
-        this.cardToken = cardToken;
-    }
 }

@@ -4,13 +4,14 @@ import com.fortress.BookingHub.entity.User;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 @Service
 public class PaymentService {
 
     public void charge(
             User user,
-            String cardToken,
+            Optional<String> cardToken,
             BigDecimal amount
     ) {
         // ako cardToken postoji → koristi ga
