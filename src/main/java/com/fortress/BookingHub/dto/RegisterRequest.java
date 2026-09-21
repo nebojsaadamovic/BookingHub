@@ -1,13 +1,14 @@
 package com.fortress.BookingHub.dto;
 
-
 import com.fortress.BookingHub.entity.Role;
 
 // DTO za registraciju
 public class RegisterRequest {
-    String email;
-    String password;
-    Role role;
+    private String email;
+    private String password;
+    private String firstName;
+    private String lastName;
+    private Role role;
 
     public String getEmail() {
         return email;
@@ -25,11 +26,28 @@ public class RegisterRequest {
         this.password = password;
     }
 
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
     public Role getRole() {
         return role;
     }
 
-    public void setRoleName(Role role) {
+    public void setRole(Role role) {
         this.role = role;
     }
 }

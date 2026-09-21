@@ -32,6 +32,11 @@ public class SecurityConfig {
                                 "/api/auth/**",
                                 "/uploads/**",
                                 "/api/apartments/*/images",
+                                "/ws-chat/**",
+                                "/api/chat/**",
+                                "/app/**",
+                                "/topic/**",
+                                "api/user/me",
                                 "/api/apartments/list",
                                 "/api/apartments/list/cities",
                                 "/api/apartments/search",
@@ -40,6 +45,7 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
                         ).permitAll()
+                        //.requestMatchers("/api/chat/**").authenticated() // svi chat endpointi zahtevaju token
                         // svi ostali endpointi zahtijevaju autentifikaciju
                         .anyRequest().authenticated()
                 )

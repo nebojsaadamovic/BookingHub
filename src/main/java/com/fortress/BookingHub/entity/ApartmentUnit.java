@@ -30,6 +30,18 @@ public class ApartmentUnit {
     @JoinColumn(name = "unitId") // Kažeš mu da koristi unitId iz druge tabele za spajanje
     private List<AvailabilityDay> availabilityDays;
 
+    @ManyToOne
+    @JoinColumn(name = "user_id") // kolona u tabeli apartment_unit
+    private User user;
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
     public List<AvailabilityDay> getAvailabilityDay() {
         return availabilityDays;
     }

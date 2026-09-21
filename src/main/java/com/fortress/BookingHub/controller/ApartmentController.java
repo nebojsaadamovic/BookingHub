@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -87,4 +88,20 @@ public class ApartmentController {
     public ResponseEntity<List<Municipality>> findAllmunicipality() {
         return ResponseEntity.ok(municipalityRepository.findAll());
     }
+
+    @GetMapping("/{apartmentUnitId}/main-image")
+    public ResponseEntity<?> getMainImage(@PathVariable UUID apartmentUnitId) {
+        ApartmentImage mainImage = apartmentService.getMainImage(apartmentUnitId);
+
+        if (mainImage == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // možeš vratiti ceo entity ili samo putanju
+        return ResponseEntity.ok(Map.of(
+                "fileName", mainImage.getFileName(),
+                "filePath", mainImage.getFilePath()
+        ));
+    }
+
 }

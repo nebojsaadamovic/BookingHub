@@ -18,6 +18,9 @@ public class ApartmentImage {
     @JsonIgnore
     private ApartmentUnit apartmentUnit; // ime mora da odgovara mappedBy
 
+    @Column(name = "main_img", nullable = false)
+    private Boolean mainImg = false;
+
     // getters / setters
 
     public Long getId() {
@@ -50,6 +53,14 @@ public class ApartmentImage {
 
     public void setApartmentUnit(ApartmentUnit apartmentUnit) {
         this.apartmentUnit = apartmentUnit;
+    }
+
+    public Boolean getMainImg() {
+        return mainImg;
+    }
+
+    public void setMainImg(Boolean mainImg) {
+        this.mainImg = mainImg;
     }
 
     public ApartmentImage() {

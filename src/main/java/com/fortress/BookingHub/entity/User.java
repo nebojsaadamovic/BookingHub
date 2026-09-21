@@ -1,6 +1,10 @@
 package com.fortress.BookingHub.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class User {
@@ -18,8 +22,30 @@ public class User {
     private String firstName;
     private String lastName;
 
+    private Integer postalCode;
+    private String address;
+    private String city;
+
+
+
     @Enumerated(EnumType.STRING)
     private Role role;
+
+
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<ApartmentUnit> apartments = new ArrayList<>();
+
+
+    public List<ApartmentUnit> getApartments() {
+        return apartments;
+    }
+
+    public void setApartments(List<ApartmentUnit> apartments) {
+        this.apartments = apartments;
+    }
+
 
     public Long getId() {
         return id;
@@ -69,19 +95,54 @@ public class User {
         this.lastName = lastName;
     }
 
+    public Integer getPostalCode() {
+        return postalCode;
+    }
+
+    public void setPostalCode(Integer postalCode) {
+        this.postalCode = postalCode;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
     public User(Long id, String email, Role role) {
         this.id = id;
         this.email = email;
         this.role = role;
     }
 
-    public User(Long id, String email, String password, String firstName, String lastName, Role role) {
+    public User(Long id, String email, String password, String firstName, String lastName, Role role, Integer postalCode , String address , String city, List<ApartmentUnit> apartments) {
         this.id = id;
         this.email = email;
         this.password = password;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.postalCode = postalCode;
+        this.address = address;
+        this.city = city;
         this.role = role;
+        this.apartments = apartments;
+    }
+
+    public User(Long id, String email, String firstName, String lastName) {
+        this.id = id;
+        this.email = email;
+        this.firstName = firstName;
+        this.lastName = lastName;
     }
 
     public User() {

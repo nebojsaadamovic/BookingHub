@@ -7,6 +7,7 @@ import com.fortress.BookingHub.dto.apartment.AvailabilityDayDTO;
 import com.fortress.BookingHub.entity.ApartmentImage;
 import com.fortress.BookingHub.entity.ApartmentUnit;
 import com.fortress.BookingHub.entity.AvailabilityDay;
+import com.fortress.BookingHub.entity.User;
 import com.fortress.BookingHub.repository.ApartmentImageRepository;
 import com.fortress.BookingHub.repository.ApartmentUnitRepository;
 import com.fortress.BookingHub.repository.AvailabilityRepository;
@@ -103,6 +104,12 @@ public class ApartmentService {
                         a.getMaxGuests(),
                         a.getPricePerNight(),
                         a.getMunicipality() != null ? a.getMunicipality().getName() : "Nepoznato",
+                        a.getUser() != null ? new User(
+                                a.getUser().getId(),
+                                a.getUser().getEmail(),
+                                a.getUser().getFirstName(),
+                                a.getUser().getLastName()
+                        ) : null,
                         allDays.stream() //List<AvailabilityDayDTO> unavailableDays,
                                 .filter(d -> d.getUnitId().equals(a.getId())) // Ovde ih spajamo
                                 .map(d -> new AvailabilityDayDTO(d.getDate(), d.getStatus().name()))
@@ -132,5 +139,11 @@ public class ApartmentService {
                                 .toList()
                 ))
                 .toList();
+    }
+
+
+    public ApartmentImage getMainImage(UUID apartmentUnitId) {
+        return apartmentImageRepository.findByApartmentUnitIdAndMainImgTrue(apartmentUnitId)
+                .orElse(null); // ili baci custom exception ako želiš
     }
 }
