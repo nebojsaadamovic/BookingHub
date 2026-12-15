@@ -13,10 +13,10 @@ public class ApartmentImage {
     private String fileName;
     private String filePath; // npr: /uploads/apartments/{id}/img1.jpg
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "apartment_unit_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "apartment_unit_id", nullable = true)
     @JsonIgnore
-    private ApartmentUnit apartmentUnit; // ime mora da odgovara mappedBy
+    private ApartmentUnit apartmentUnit;
 
     @Column(name = "main_img", nullable = false)
     private Boolean mainImg = false;

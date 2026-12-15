@@ -104,4 +104,13 @@ public class ApartmentController {
         ));
     }
 
+    @PostMapping("/create")
+    public ResponseEntity<ApartmentDTO> createApartment(
+            @RequestBody ApartmentDTO dto
+    ) {
+        ApartmentDTO saved = apartmentService.createApartment(dto);
+
+        return ResponseEntity.status(201).body(saved);
+    }
+
 }

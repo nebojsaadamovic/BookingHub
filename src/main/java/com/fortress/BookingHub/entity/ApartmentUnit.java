@@ -12,6 +12,7 @@ import java.util.UUID;
 public class ApartmentUnit {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
     private BigDecimal pricePerNight;
     private String name;
